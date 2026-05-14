@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bursa Risk Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:    #080c14; --panel: #0d1220; --border: #1a2338;
+    --gold:  #f0c040; --blue:  #4a9eff; --green:  #2ecc71;
+    --red:   #e74c3c; --orange:#ff7043; --white:  #e8eaf0;
+    --grey:  #4a5570; --lgrey: #8090b0;
+  }
+  body {
+    background: var(--bg); color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh; padding: 20px 16px 40px;
+  }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(74,158,255,0.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(74,158,255,0.03) 1px,transparent 1px);
+    background-size:32px 32px; pointer-events:none; z-index:0;
+  }
+  .wrap { position:relative; z-index:1; max-width:480px; margin:0 auto; }
+
+  .header { text-align:center; margin-bottom:28px; animation:fadeDown 0.6s ease both; }
+  .header-tag { font-size:10px; letter-spacing:0.25em; color:var(--gold); text-transform:uppercase; margin-bottom:6px; opacity:0.8; }
+  .header h1 { font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:0.06em; color:var(--white); line-height:1; }
+  .header h1 span { color:var(--gold); }
+  .header-sub { font-size:10px; color:var(--lgrey); margin-top:6px; letter-spacing:0.1em; }
+
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; animation:fadeUp 0.5s ease both; }
+  .card-title { font-size:10px; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .card-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .input-group { margin-bottom:14px; }
+  .input-label { font-size:10px; color:var(--lgrey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .input-label .hint { font-size:9px; color:var(--grey); text-transform:none; letter-spacing:0; }
+  .input-row { display:flex; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:8px; overflow:hidden; transition:border-color 0.2s; }
+  .input-row:focus-within { border-color:var(--gold); box-shadow:0 0 0 2px rgba(240,192,64,0.08); }
+  .input-prefix { padding:0 12px; font-size:11px; color:var(--gold); font-weight:600; border-right:1px solid var(--border); height:44px; display:flex; align-items:center; background:rgba(240,192,64,0.05); white-space:nowrap; min-width:52px; justify-content:center; }
+  input[type="number"] { flex:1; background:transparent; border:none; outline:none; color:var(--white); font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; padding:0 14px; height:44px; width:100%; -moz-appearance:textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance:none; }
+
+  .slider-wrap { margin-bottom:14px; }
+  .slider-label { font-size:10px; color:var(--lgrey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .slider-val { color:var(--gold); font-weight:700; font-size:12px; }
+  input[type="range"] { width:100%; height:4px; background:var(--border); border-radius:2px; outline:none; -webkit-appearance:none; cursor:pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--gold); border:3px solid var(--bg); box-shadow:0 0 8px rgba(240,192,64,0.4); cursor:pointer; }
+
+  .toggle-row { display:flex; gap:8px; margin-bottom:14px; }
+  .toggle-btn { flex:1; padding:8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; cursor:pointer; transition:all 0.2s; text-transform:uppercase; }
+  .toggle-btn.active { background:rgba(240,192,64,0.1); border-color:var(--gold); color:var(--gold); }
+
+  .calc-btn { width:100%; padding:14px; background:var(--gold); border:none; border-radius:8px; color:#080c14; font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.15em; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+  .calc-btn:hover { background:#f5d060; transform:translateY(-1px); box-shadow:0 4px 20px rgba(240,192,64,0.3); }
+  .calc-btn:active { transform:translateY(0); }
+
+  .results { display:none; animation:fadeUp 0.4s ease both; }
+  .results.show { display:block; }
+
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .result-row:last-child { border-bottom:none; }
+  .result-label { font-size:10px; color:var(--lgrey); letter-spacing:0.08em; text-transform:uppercase; flex:1; padding-right:8px; }
+  .result-val { font-size:13px; font-weight:700; color:var(--white); text-align:right; }
+  .result-val.gold  { color:var(--gold); }
+  .result-val.green { color:var(--green); }
+  .result-val.red   { color:var(--red); }
+  .result-val.blue  { color:var(--blue); }
+  .result-val.orange{ color:var(--orange); }
+
+  /* Limiting factor badge */
+  .limit-badge { display:inline-block; font-size:9px; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600; letter-spacing:0.08em; vertical-align:middle; }
+  .limit-badge.cash { background:rgba(255,112,67,0.15); color:var(--orange); border:1px solid rgba(255,112,67,0.3); }
+  .limit-badge.risk { background:rgba(74,158,255,0.15); color:var(--blue); border:1px solid rgba(74,158,255,0.3); }
+
+  .big-metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .big-metric { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 12px; text-align:center; }
+  .big-metric.win  { border-color:rgba(46,204,113,0.3); }
+  .big-metric.loss { border-color:rgba(231,76,60,0.3); }
+  .big-metric-label { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--lgrey); margin-bottom:6px; }
+  .big-metric-val { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:0.05em; line-height:1; }
+  .big-metric.win  .big-metric-val { color:var(--green); }
+  .big-metric.loss .big-metric-val { color:var(--red); }
+  .big-metric-sub { font-size:9px; color:var(--lgrey); margin-top:3px; }
+
+  .rr-bar-wrap { margin:14px 0; }
+  .rr-label-row { display:flex; justify-content:space-between; font-size:10px; color:var(--lgrey); margin-bottom:6px; letter-spacing:0.08em; text-transform:uppercase; }
+  .rr-bar-track { height:8px; background:rgba(231,76,60,0.2); border-radius:4px; overflow:hidden; }
+  .rr-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--green),#27ae60); transition:width 0.8s cubic-bezier(0.4,0,0.2,1); width:0%; }
+
+  .alert-box { border-radius:8px; padding:12px 14px; font-size:11px; line-height:1.6; margin-top:12px; border-left:3px solid; }
+  .alert-box.ok     { background:rgba(46,204,113,0.08); border-color:var(--green); color:var(--green); }
+  .alert-box.warn   { background:rgba(255,112,67,0.08); border-color:var(--orange); color:var(--orange); }
+  .alert-box.danger { background:rgba(231,76,60,0.08); border-color:var(--red); color:var(--red); }
+  .alert-box.info   { background:rgba(74,158,255,0.08); border-color:var(--blue); color:var(--blue); }
+
+  /* Cash warning box */
+  .cash-warn { background:rgba(255,112,67,0.08); border:1px solid rgba(255,112,67,0.3); border-radius:8px; padding:12px 14px; font-size:10px; line-height:1.7; color:var(--orange); margin-bottom:14px; }
+  .cash-warn strong { color:var(--white); }
+
+  .fee-toggle { background:none; border:none; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; cursor:pointer; letter-spacing:0.1em; text-decoration:underline; padding:4px 0; display:block; margin-top:8px; }
+  .fee-breakdown { display:none; margin-top:10px; background:var(--bg); border-radius:8px; padding:12px; border:1px solid var(--border); }
+  .fee-breakdown.show { display:block; }
+  .fee-line { display:flex; justify-content:space-between; font-size:10px; color:var(--lgrey); padding:3px 0; }
+  .fee-line span:last-child { color:var(--white); }
+  .sep { height:1px; background:var(--border); margin:4px 0; }
+
+  .reset-btn { width:100%; padding:10px; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.15em; cursor:pointer; text-transform:uppercase; margin-top:8px; transition:all 0.2s; }
+  .reset-btn:hover { border-color:var(--lgrey); color:var(--white); }
+
+  .error-msg { font-size:10px; color:var(--red); margin-top:6px; display:none; }
+  .error-msg.show { display:block; }
+
+  .divider { height:1px; background:var(--border); margin:12px 0; }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="header-tag">Bursa Malaysia · US Stocks</div>
+    <h1>RISK <span>CALC</span></h1>
+    <div class="header-sub">Dr Adam's Method · 2% Rule · Cash & Fee Adjusted</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Trade Parameters</div>
+
+    <div class="input-label">Market</div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="setMarket('bursa',this)">🇲🇾 Bursa</button>
+      <button class="toggle-btn" onclick="setMarket('us',this)">🇺🇸 US Stocks</button>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Net Assets<span class="hint">Total account value (Moomoo)</span></div>
+      <div class="input-row">
+        <div class="input-prefix" id="pfx-net">RM</div>
+        <input type="number" id="net-assets" placeholder="564.20" step="0.01" min="0">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Available Cash<span class="hint">Total Cash in Moomoo</span></div>
+      <div class="input-row">
+        <div class="input-prefix" id="pfx-cash">RM</div>
+        <input type="number" id="cash" placeholder="346.59" step="0.01" min="0">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="input-group">
+      <div class="input-label">Entry Price</div>
+      <div class="input-row">
+        <div class="input-prefix" id="pfx-entry">RM</div>
+        <input type="number" id="entry" placeholder="2.160" step="0.001" min="0">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Stop Loss Price</div>
+      <div class="input-row">
+        <div class="input-prefix" id="pfx-sl">RM</div>
+        <input type="number" id="stoploss" placeholder="2.100" step="0.001" min="0">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Take Profit Price<span class="hint">Optional — auto 1:2 if blank</span></div>
+      <div class="input-row">
+        <div class="input-prefix" id="pfx-tp">RM</div>
+        <input type="number" id="target" placeholder="2.347" step="0.001" min="0">
+      </div>
+    </div>
+
+    <div class="slider-wrap">
+      <div class="slider-label">
+        <span>Risk Per Trade</span>
+        <span class="slider-val" id="risk-display">2.0%</span>
+      </div>
+      <input type="range" id="riskpct" min="0.5" max="3" step="0.5" value="2"
+             oninput="document.getElementById('risk-display').textContent=parseFloat(this.value).toFixed(1)+'%'">
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+    <button class="calc-btn" onclick="calculate()">CALCULATE</button>
+  </div>
+
+  <div class="results" id="results">
+
+    <!-- Cash warning if triggered -->
+    <div id="cash-warn-box" class="cash-warn" style="display:none">
+      ⚠️ <strong>Cash Limited.</strong> Your 2% risk rule allows more shares, but your available cash can't afford them. Shares have been reduced to what you can actually afford. Consider topping up your account to maximise position sizing.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Position Sizing</div>
+      <div class="result-row">
+        <span class="result-label">Net Assets</span>
+        <span class="result-val" id="r-netassets">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Available Cash</span>
+        <span class="result-val" id="r-cash">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Max Risk (2% rule)</span>
+        <span class="result-val gold" id="r-maxrisk">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Fee Buffer</span>
+        <span class="result-val" id="r-feebuffer">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Adjusted Risk</span>
+        <span class="result-val blue" id="r-adjrisk">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Risk Per Share</span>
+        <span class="result-val" id="r-riskshare">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Max Shares (risk rule)</span>
+        <span class="result-val" id="r-shares-risk">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Max Shares (cash limit)</span>
+        <span class="result-val" id="r-shares-cash">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">
+          ✅ Shares to Buy
+          <span class="limit-badge" id="limit-badge">—</span>
+        </span>
+        <span class="result-val gold" id="r-shares-final">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Capital Required</span>
+        <span class="result-val" id="r-capital">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Cash Remaining After Trade</span>
+        <span class="result-val green" id="r-cashremain">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Profit / Loss Projection</div>
+
+      <div class="big-metrics">
+        <div class="big-metric win">
+          <div class="big-metric-label">If TP Hit 🎯</div>
+          <div class="big-metric-val" id="r-netwin">—</div>
+          <div class="big-metric-sub" id="r-winpct">—</div>
+        </div>
+        <div class="big-metric loss">
+          <div class="big-metric-label">If SL Hit ⛔</div>
+          <div class="big-metric-val" id="r-netloss">—</div>
+          <div class="big-metric-sub" id="r-losspct">—</div>
+        </div>
+      </div>
+
+      <div class="rr-bar-wrap">
+        <div class="rr-label-row"><span>Risk / Reward Ratio</span><span id="r-rr" style="color:var(--gold);font-weight:700">—</span></div>
+        <div class="rr-bar-track"><div class="rr-bar-fill" id="rr-bar"></div></div>
+      </div>
+
+      <div class="result-row"><span class="result-label">Entry Price</span><span class="result-val" id="r-entry">—</span></div>
+      <div class="result-row"><span class="result-label">Stop Loss</span><span class="result-val red" id="r-sl">—</span></div>
+      <div class="result-row"><span class="result-label">Take Profit</span><span class="result-val green" id="r-tp">—</span></div>
+      <div class="result-row"><span class="result-label">Gross Profit (win)</span><span class="result-val green" id="r-grosswin">—</span></div>
+      <div class="result-row"><span class="result-label">Gross Loss (SL hit)</span><span class="result-val red" id="r-grossloss">—</span></div>
+      <div class="result-row"><span class="result-label">Total Fees (win)</span><span class="result-val" id="r-totalfees">—</span></div>
+      <div class="result-row"><span class="result-label">Total Fees (loss)</span><span class="result-val" id="r-totalfeesloss">—</span></div>
+
+      <button class="fee-toggle" onclick="toggleFees()">▸ Show fee breakdown</button>
+      <div class="fee-breakdown" id="fee-breakdown">
+        <div class="fee-line"><span>Brokerage buy (0.08%)</span><span id="f-brok-buy">—</span></div>
+        <div class="fee-line"><span>Stamp Duty buy (0.15%)</span><span id="f-stamp-buy">—</span></div>
+        <div class="fee-line"><span>Clearing buy (0.03%)</span><span id="f-clear-buy">—</span></div>
+        <div class="sep"></div>
+        <div class="fee-line"><span>Brokerage sell (0.08%)</span><span id="f-brok-sell">—</span></div>
+        <div class="fee-line"><span>Stamp Duty sell (0.15%)</span><span id="f-stamp-sell">—</span></div>
+        <div class="fee-line"><span>Clearing sell (0.03%)</span><span id="f-clear-sell">—</span></div>
+        <div class="sep"></div>
+        <div class="fee-line" style="color:var(--gold)"><span><b>Total (win scenario)</b></span><span id="f-total">—</span></div>
+      </div>
+
+      <div id="alert-box" class="alert-box ok" style="display:none"></div>
+      <button class="reset-btn" onclick="resetCalc()">↺ Reset Calculator</button>
+    </div>
+  </div>
+
+</div>
+<script>
+  let market = 'bursa';
+
+  function setMarket(m, btn) {
+    market = m;
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const sym = m === 'bursa' ? 'RM' : 'USD';
+    ['pfx-net','pfx-cash','pfx-entry','pfx-sl','pfx-tp'].forEach(id => {
+      document.getElementById(id).textContent = sym;
+    });
+  }
+
+  function fmt(n) {
+    const sym = market === 'bursa' ? 'RM ' : 'USD ';
+    return sym + parseFloat(Math.abs(n)).toFixed(2);
+  }
+
+  function bursaFees(capital) {
+    const brok  = capital * 0.0008;
+    const stamp = Math.min(capital * 0.0015, 200);
+    const clear = Math.min(capital * 0.0003, 1000);
+    return { brok, stamp, clear, total: brok + stamp + clear };
+  }
+
+  function set(id, val) { document.getElementById(id).textContent = val; }
+
+  function calculate() {
+    const netAssets = parseFloat(document.getElementById('net-assets').value);
+    const cash      = parseFloat(document.getElementById('cash').value);
+    const entry     = parseFloat(document.getElementById('entry').value);
+    const sl        = parseFloat(document.getElementById('stoploss').value);
+    const tpIn      = parseFloat(document.getElementById('target').value);
+    const riskPct   = parseFloat(document.getElementById('riskpct').value) / 100;
+    const errEl     = document.getElementById('error-msg');
+
+    // Validation
+    if (!netAssets || !cash || !entry || !sl) {
+      errEl.classList.add('show');
+      errEl.textContent = '⚠ Please fill in all fields including Net Assets and Cash.';
+      return;
+    }
+    if (sl >= entry) {
+      errEl.classList.add('show');
+      errEl.textContent = '⚠ Stop loss must be below entry price.';
+      return;
+    }
+    if (cash > netAssets) {
+      errEl.classList.add('show');
+      errEl.textContent = '⚠ Available cash cannot exceed net assets.';
+      return;
+    }
+    errEl.classList.remove('show');
+
+    const isBursa   = market === 'bursa';
+    const lotSize   = isBursa ? 100 : 1;
+    const riskShare = entry - sl;
+    const maxRisk   = netAssets * riskPct;
+
+    // Fee buffer estimate
+    const roughShares  = Math.max(Math.floor(maxRisk / riskShare / lotSize) * lotSize, lotSize);
+    const roughCapital = roughShares * entry;
+    const roughBuyFee  = isBursa ? bursaFees(roughCapital).total : 0;
+    const roughSellFee = isBursa ? bursaFees(roughShares * sl).total : 0;
+    const feeBuffer    = roughBuyFee + roughSellFee;
+    const adjRisk      = Math.max(maxRisk - feeBuffer, 0);
+
+    // Shares by RISK rule
+    let sharesByRisk = isBursa
+      ? Math.floor(adjRisk / riskShare / lotSize) * lotSize
+      : Math.floor(adjRisk / riskShare);
+    if (sharesByRisk < lotSize) sharesByRisk = lotSize;
+
+    // Shares by CASH limit (can't spend more than available cash)
+    // Also account for buy fees
+    // cash >= shares * entry + buyFees
+    // Approximate: cash / (entry * 1.0026) then floor to lot
+    const cashAfterFeeMultiplier = isBursa ? 1.0026 : 1.0;
+    let sharesByCash = isBursa
+      ? Math.floor((cash / (entry * cashAfterFeeMultiplier)) / lotSize) * lotSize
+      : Math.floor(cash / entry);
+    if (sharesByCash < 0) sharesByCash = 0;
+
+    // FINAL shares = minimum of both limits
+    let finalShares = Math.min(sharesByRisk, sharesByCash);
+    if (finalShares < lotSize) finalShares = lotSize;
+    // Final check: make sure capital doesn't exceed cash
+    while (finalShares * entry > cash && finalShares >= lotSize) {
+      finalShares -= lotSize;
+    }
+    if (finalShares < lotSize) finalShares = 0;
+
+    const cashLimited = sharesByCash < sharesByRisk;
+    const capital     = finalShares * entry;
+    const cashRemain  = cash - capital;
+
+    // Target
+    const tp = (!isNaN(tpIn) && tpIn > entry) ? tpIn : entry + riskShare * 2;
+
+    // Actual fees
+    const buyF     = isBursa ? bursaFees(capital)           : { brok:0, stamp:0, clear:0, total:0 };
+    const sellWinF = isBursa ? bursaFees(finalShares * tp)  : { brok:0, stamp:0, clear:0, total:0 };
+    const sellSlF  = isBursa ? bursaFees(finalShares * sl)  : { brok:0, stamp:0, clear:0, total:0 };
+    const totalFeesWin  = buyF.total + sellWinF.total;
+    const totalFeesLoss = buyF.total + sellSlF.total;
+
+    const grossWin  = finalShares * (tp - entry);
+    const grossLoss = finalShares * riskShare;
+    const netWin    = grossWin  - totalFeesWin;
+    const netLoss   = grossLoss + totalFeesLoss;
+    const rr        = netLoss > 0 ? netWin / netLoss : 0;
+
+    // Cash warning
+    const warnBox = document.getElementById('cash-warn-box');
+    warnBox.style.display = cashLimited ? 'block' : 'none';
+
+    // Limit badge
+    const badge = document.getElementById('limit-badge');
+    badge.textContent   = cashLimited ? 'CASH LIMITED' : 'RISK LIMITED';
+    badge.className     = 'limit-badge ' + (cashLimited ? 'cash' : 'risk');
+
+    // Fill results
+    set('r-netassets',   fmt(netAssets));
+    set('r-cash',        fmt(cash));
+    set('r-maxrisk',     fmt(maxRisk));
+    set('r-feebuffer',   '−' + fmt(feeBuffer));
+    set('r-adjrisk',     fmt(adjRisk));
+    set('r-riskshare',   fmt(riskShare) + ' / share');
+    set('r-shares-risk', sharesByRisk.toLocaleString() + ' shares');
+    set('r-shares-cash', sharesByCash.toLocaleString() + ' shares');
+    set('r-shares-final',finalShares.toLocaleString() + ' shares');
+    set('r-capital',     fmt(capital));
+    set('r-cashremain',  fmt(cashRemain));
+    set('r-entry',       fmt(entry));
+    set('r-sl',          fmt(sl));
+    set('r-tp',          fmt(tp));
+    set('r-grosswin',    '+' + fmt(grossWin));
+    set('r-grossloss',   '−' + fmt(grossLoss));
+    set('r-totalfees',   '−' + fmt(totalFeesWin));
+    set('r-totalfeesloss','−' + fmt(totalFeesLoss));
+    set('r-netwin',      '+' + fmt(netWin));
+    set('r-winpct',      '+' + (netWin/netAssets*100).toFixed(2) + '% acct');
+    set('r-netloss',     '−' + fmt(netLoss));
+    set('r-losspct',     '−' + (netLoss/netAssets*100).toFixed(2) + '% acct');
+    set('r-rr',          '1 : ' + rr.toFixed(2));
+
+    // Fee breakdown
+    set('f-brok-buy',   fmt(buyF.brok));
+    set('f-stamp-buy',  fmt(buyF.stamp));
+    set('f-clear-buy',  fmt(buyF.clear));
+    set('f-brok-sell',  fmt(sellWinF.brok));
+    set('f-stamp-sell', fmt(sellWinF.stamp));
+    set('f-clear-sell', fmt(sellWinF.clear));
+    set('f-total',      fmt(totalFeesWin));
+
+    // RR bar
+    setTimeout(() => {
+      document.getElementById('rr-bar').style.width = Math.min((rr/3)*100, 100) + '%';
+    }, 100);
+
+    // Alert
+    const alertEl = document.getElementById('alert-box');
+    alertEl.style.display = 'block';
+
+    if (finalShares === 0) {
+      alertEl.className = 'alert-box danger';
+      alertEl.textContent = '❌ Not enough cash to buy even 1 lot (100 shares). Top up your account or find a cheaper stock.';
+    } else if (rr >= 2) {
+      alertEl.className = 'alert-box ok';
+      alertEl.textContent = '✅ Good setup. R/R meets minimum 1:2 after fees. Proceed if chart confirms entry.';
+    } else if (rr >= 1.5) {
+      alertEl.className = 'alert-box warn';
+      alertEl.textContent = '⚠️ R/R below 1:2 after fees. Consider adjusting your target price upward or waiting for a better entry closer to support.';
+    } else {
+      alertEl.className = 'alert-box danger';
+      alertEl.textContent = '❌ Poor R/R ratio. Do NOT take this trade. Risk outweighs reward after fees.';
+    }
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function toggleFees() {
+    const el  = document.getElementById('fee-breakdown');
+    const btn = document.querySelector('.fee-toggle');
+    el.classList.toggle('show');
+    btn.textContent = el.classList.contains('show') ? '▾ Hide fee breakdown' : '▸ Show fee breakdown';
+  }
+
+  function resetCalc() {
+    ['net-assets','cash','entry','stoploss','target'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('riskpct').value = 2;
+    document.getElementById('risk-display').textContent = '2.0%';
+    document.getElementById('results').classList.remove('show');
+    document.getElementById('rr-bar').style.width = '0%';
+    document.getElementById('error-msg').classList.remove('show');
+    document.getElementById('fee-breakdown').classList.remove('show');
+    document.getElementById('cash-warn-box').style.display = 'none';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+</script>
+</body>
+</html>
