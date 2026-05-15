@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bursa Risk Calculator</title>
+<title>Moomoo Risk Calculator</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,111 +27,120 @@
   }
   .wrap { position:relative; z-index:1; max-width:480px; margin:0 auto; }
 
-  .header { text-align:center; margin-bottom:28px; animation:fadeDown 0.6s ease both; }
+  .header { text-align:center; margin-bottom:24px; animation:fadeDown 0.6s ease both; }
   .header-tag { font-size:10px; letter-spacing:0.25em; color:var(--gold); text-transform:uppercase; margin-bottom:6px; opacity:0.8; }
-  .header h1 { font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:0.06em; color:var(--white); line-height:1; }
+  .header h1 { font-family:'Bebas Neue',sans-serif; font-size:40px; letter-spacing:0.06em; color:var(--white); line-height:1; }
   .header h1 span { color:var(--gold); }
-  .header-sub { font-size:10px; color:var(--lgrey); margin-top:6px; letter-spacing:0.1em; }
+  .header-sub { font-size:10px; color:var(--lgrey); margin-top:4px; letter-spacing:0.1em; }
 
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; animation:fadeUp 0.5s ease both; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:14px; animation:fadeUp 0.5s ease both; }
   .card-title { font-size:10px; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
   .card-title::after { content:''; flex:1; height:1px; background:var(--border); }
 
-  .input-group { margin-bottom:14px; }
-  .input-label { font-size:10px; color:var(--lgrey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
-  .input-label .hint { font-size:9px; color:var(--grey); text-transform:none; letter-spacing:0; }
+  .input-group { margin-bottom:12px; }
+  .input-label { font-size:10px; color:var(--lgrey); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; }
+  .hint { font-size:9px; color:var(--grey); text-transform:none; letter-spacing:0; }
   .input-row { display:flex; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:8px; overflow:hidden; transition:border-color 0.2s; }
   .input-row:focus-within { border-color:var(--gold); box-shadow:0 0 0 2px rgba(240,192,64,0.08); }
-  .input-prefix { padding:0 12px; font-size:11px; color:var(--gold); font-weight:600; border-right:1px solid var(--border); height:44px; display:flex; align-items:center; background:rgba(240,192,64,0.05); white-space:nowrap; min-width:52px; justify-content:center; }
-  input[type="number"] { flex:1; background:transparent; border:none; outline:none; color:var(--white); font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; padding:0 14px; height:44px; width:100%; -moz-appearance:textfield; }
+  .input-prefix { padding:0 10px; font-size:11px; color:var(--gold); font-weight:600; border-right:1px solid var(--border); height:42px; display:flex; align-items:center; justify-content:center; background:rgba(240,192,64,0.05); min-width:48px; }
+  input[type="number"] { flex:1; background:transparent; border:none; outline:none; color:var(--white); font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; padding:0 12px; height:42px; width:100%; -moz-appearance:textfield; }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance:none; }
 
-  .slider-wrap { margin-bottom:14px; }
-  .slider-label { font-size:10px; color:var(--lgrey); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; }
-  .slider-val { color:var(--gold); font-weight:700; font-size:12px; }
+  .slider-wrap { margin-bottom:12px; }
+  .slider-label { font-size:10px; color:var(--lgrey); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:7px; display:flex; justify-content:space-between; }
+  .slider-val { color:var(--gold); font-weight:700; }
   input[type="range"] { width:100%; height:4px; background:var(--border); border-radius:2px; outline:none; -webkit-appearance:none; cursor:pointer; }
-  input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--gold); border:3px solid var(--bg); box-shadow:0 0 8px rgba(240,192,64,0.4); cursor:pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--gold); border:3px solid var(--bg); box-shadow:0 0 8px rgba(240,192,64,0.4); cursor:pointer; }
 
-  .toggle-row { display:flex; gap:8px; margin-bottom:14px; }
-  .toggle-btn { flex:1; padding:8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; cursor:pointer; transition:all 0.2s; text-transform:uppercase; }
-  .toggle-btn.active { background:rgba(240,192,64,0.1); border-color:var(--gold); color:var(--gold); }
+  .toggle-row { display:flex; gap:8px; margin-bottom:12px; }
+  .toggle-btn { flex:1; padding:9px 8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; cursor:pointer; transition:all 0.2s; text-transform:uppercase; }
+  .toggle-btn.active { background:rgba(240,192,64,0.1); border-color:var(--gold); color:var(--gold); font-weight:700; }
 
-  .calc-btn { width:100%; padding:14px; background:var(--gold); border:none; border-radius:8px; color:#080c14; font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.15em; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+  .divider { height:1px; background:var(--border); margin:14px 0; }
+
+  .calc-btn { width:100%; padding:13px; background:var(--gold); border:none; border-radius:8px; color:#080c14; font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.15em; cursor:pointer; transition:all 0.2s; margin-top:4px; }
   .calc-btn:hover { background:#f5d060; transform:translateY(-1px); box-shadow:0 4px 20px rgba(240,192,64,0.3); }
   .calc-btn:active { transform:translateY(0); }
 
-  .results { display:none; animation:fadeUp 0.4s ease both; }
-  .results.show { display:block; }
+  .results { display:none; }
+  .results.show { display:block; animation:fadeUp 0.4s ease both; }
 
-  .result-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); gap:8px; }
   .result-row:last-child { border-bottom:none; }
-  .result-label { font-size:10px; color:var(--lgrey); letter-spacing:0.08em; text-transform:uppercase; flex:1; padding-right:8px; }
-  .result-val { font-size:13px; font-weight:700; color:var(--white); text-align:right; }
-  .result-val.gold  { color:var(--gold); }
-  .result-val.green { color:var(--green); }
-  .result-val.red   { color:var(--red); }
-  .result-val.blue  { color:var(--blue); }
-  .result-val.orange{ color:var(--orange); }
+  .result-label { font-size:10px; color:var(--lgrey); letter-spacing:0.06em; text-transform:uppercase; flex:1; }
+  .result-val { font-size:13px; font-weight:700; color:var(--white); text-align:right; white-space:nowrap; }
+  .result-val.gold   { color:var(--gold); }
+  .result-val.green  { color:var(--green); }
+  .result-val.red    { color:var(--red); }
+  .result-val.blue   { color:var(--blue); }
+  .result-val.orange { color:var(--orange); }
 
-  /* Limiting factor badge */
-  .limit-badge { display:inline-block; font-size:9px; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600; letter-spacing:0.08em; vertical-align:middle; }
+  .limit-badge { display:inline-block; font-size:8px; padding:2px 5px; border-radius:4px; font-weight:700; letter-spacing:0.06em; vertical-align:middle; margin-left:4px; }
   .limit-badge.cash { background:rgba(255,112,67,0.15); color:var(--orange); border:1px solid rgba(255,112,67,0.3); }
   .limit-badge.risk { background:rgba(74,158,255,0.15); color:var(--blue); border:1px solid rgba(74,158,255,0.3); }
 
   .big-metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  .big-metric { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 12px; text-align:center; }
+  .big-metric { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px 10px; text-align:center; }
   .big-metric.win  { border-color:rgba(46,204,113,0.3); }
   .big-metric.loss { border-color:rgba(231,76,60,0.3); }
-  .big-metric-label { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--lgrey); margin-bottom:6px; }
-  .big-metric-val { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:0.05em; line-height:1; }
+  .big-metric-label { font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:var(--lgrey); margin-bottom:5px; }
+  .big-metric-val { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.04em; line-height:1; }
   .big-metric.win  .big-metric-val { color:var(--green); }
   .big-metric.loss .big-metric-val { color:var(--red); }
   .big-metric-sub { font-size:9px; color:var(--lgrey); margin-top:3px; }
 
-  .rr-bar-wrap { margin:14px 0; }
-  .rr-label-row { display:flex; justify-content:space-between; font-size:10px; color:var(--lgrey); margin-bottom:6px; letter-spacing:0.08em; text-transform:uppercase; }
+  .rr-bar-wrap { margin:12px 0; }
+  .rr-label-row { display:flex; justify-content:space-between; font-size:10px; color:var(--lgrey); margin-bottom:5px; letter-spacing:0.06em; text-transform:uppercase; }
   .rr-bar-track { height:8px; background:rgba(231,76,60,0.2); border-radius:4px; overflow:hidden; }
   .rr-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--green),#27ae60); transition:width 0.8s cubic-bezier(0.4,0,0.2,1); width:0%; }
 
-  .alert-box { border-radius:8px; padding:12px 14px; font-size:11px; line-height:1.6; margin-top:12px; border-left:3px solid; }
+  .alert-box { border-radius:8px; padding:12px; font-size:11px; line-height:1.6; margin-top:12px; border-left:3px solid; }
   .alert-box.ok     { background:rgba(46,204,113,0.08); border-color:var(--green); color:var(--green); }
   .alert-box.warn   { background:rgba(255,112,67,0.08); border-color:var(--orange); color:var(--orange); }
   .alert-box.danger { background:rgba(231,76,60,0.08); border-color:var(--red); color:var(--red); }
-  .alert-box.info   { background:rgba(74,158,255,0.08); border-color:var(--blue); color:var(--blue); }
 
-  /* Cash warning box */
-  .cash-warn { background:rgba(255,112,67,0.08); border:1px solid rgba(255,112,67,0.3); border-radius:8px; padding:12px 14px; font-size:10px; line-height:1.7; color:var(--orange); margin-bottom:14px; }
+  .cash-warn { background:rgba(255,112,67,0.08); border:1px solid rgba(255,112,67,0.3); border-radius:8px; padding:12px; font-size:10px; line-height:1.7; color:var(--orange); margin-bottom:14px; }
   .cash-warn strong { color:var(--white); }
 
-  .fee-toggle { background:none; border:none; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; cursor:pointer; letter-spacing:0.1em; text-decoration:underline; padding:4px 0; display:block; margin-top:8px; }
+  /* Fee breakdown */
+  .fee-toggle { background:none; border:none; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; cursor:pointer; letter-spacing:0.08em; text-decoration:underline; padding:6px 0; display:block; margin-top:6px; }
   .fee-breakdown { display:none; margin-top:10px; background:var(--bg); border-radius:8px; padding:12px; border:1px solid var(--border); }
   .fee-breakdown.show { display:block; }
+  .fee-section-title { font-size:9px; letter-spacing:0.15em; color:var(--gold); text-transform:uppercase; margin:8px 0 4px; }
+  .fee-section-title:first-child { margin-top:0; }
   .fee-line { display:flex; justify-content:space-between; font-size:10px; color:var(--lgrey); padding:3px 0; }
-  .fee-line span:last-child { color:var(--white); }
-  .sep { height:1px; background:var(--border); margin:4px 0; }
+  .fee-line span:last-child { color:var(--white); font-weight:600; }
+  .fee-line.total-line { color:var(--gold); }
+  .fee-line.total-line span:last-child { color:var(--gold); }
+  .sep { height:1px; background:var(--border); margin:5px 0; }
 
-  .reset-btn { width:100%; padding:10px; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.15em; cursor:pointer; text-transform:uppercase; margin-top:8px; transition:all 0.2s; }
+  .reset-btn { width:100%; padding:10px; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--lgrey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.12em; cursor:pointer; text-transform:uppercase; margin-top:8px; transition:all 0.2s; }
   .reset-btn:hover { border-color:var(--lgrey); color:var(--white); }
 
   .error-msg { font-size:10px; color:var(--red); margin-top:6px; display:none; }
   .error-msg.show { display:block; }
 
-  .divider { height:1px; background:var(--border); margin:12px 0; }
+  /* Fee reference card */
+  .fee-ref { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-top:12px; }
+  .fee-ref-title { font-size:9px; letter-spacing:0.15em; color:var(--lgrey); text-transform:uppercase; margin-bottom:6px; }
+  .fee-ref-row { display:flex; justify-content:space-between; font-size:9px; color:var(--grey); padding:2px 0; }
+  .fee-ref-row span:last-child { color:var(--lgrey); }
 
-  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(14px)}  to{opacity:1;transform:translateY(0)} }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="header">
-    <div class="header-tag">Bursa Malaysia · US Stocks</div>
+    <div class="header-tag">Moomoo Malaysia · Exact Fee Schedule</div>
     <h1>RISK <span>CALC</span></h1>
     <div class="header-sub">Dr Adam's Method · 2% Rule · Cash & Fee Adjusted</div>
   </div>
 
+  <!-- INPUT CARD -->
   <div class="card">
     <div class="card-title">Trade Parameters</div>
 
@@ -143,7 +151,7 @@
     </div>
 
     <div class="input-group">
-      <div class="input-label">Net Assets<span class="hint">Total account value (Moomoo)</span></div>
+      <div class="input-label">Net Assets <span class="hint">Total account (Moomoo)</span></div>
       <div class="input-row">
         <div class="input-prefix" id="pfx-net">RM</div>
         <input type="number" id="net-assets" placeholder="564.20" step="0.01" min="0">
@@ -151,10 +159,10 @@
     </div>
 
     <div class="input-group">
-      <div class="input-label">Available Cash<span class="hint">Total Cash in Moomoo</span></div>
+      <div class="input-label">Available Cash <span class="hint">Total Cash in Moomoo</span></div>
       <div class="input-row">
         <div class="input-prefix" id="pfx-cash">RM</div>
-        <input type="number" id="cash" placeholder="346.59" step="0.01" min="0">
+        <input type="number" id="avail-cash" placeholder="346.59" step="0.01" min="0">
       </div>
     </div>
 
@@ -177,10 +185,19 @@
     </div>
 
     <div class="input-group">
-      <div class="input-label">Take Profit Price<span class="hint">Optional — auto 1:2 if blank</span></div>
+      <div class="input-label">Take Profit Price <span class="hint">Blank = auto 1:2</span></div>
       <div class="input-row">
         <div class="input-prefix" id="pfx-tp">RM</div>
         <input type="number" id="target" placeholder="2.347" step="0.001" min="0">
+      </div>
+    </div>
+
+    <!-- US only: shares hint -->
+    <div class="input-group" id="shares-hint-group" style="display:none">
+      <div class="input-label">Estimated Shares <span class="hint">Needed for settlement fee calc</span></div>
+      <div class="input-row">
+        <div class="input-prefix">SHS</div>
+        <input type="number" id="est-shares" placeholder="Auto calculated" step="1" min="1" disabled style="color:var(--lgrey)">
       </div>
     </div>
 
@@ -195,77 +212,66 @@
 
     <div class="error-msg" id="error-msg"></div>
     <button class="calc-btn" onclick="calculate()">CALCULATE</button>
+
+    <!-- Fee reference -->
+    <div class="fee-ref" id="fee-ref-bursa">
+      <div class="fee-ref-title">Moomoo Bursa Fee Schedule</div>
+      <div class="fee-ref-row"><span>Commission</span><span>0.03% per order</span></div>
+      <div class="fee-ref-row"><span>Platform Fee</span><span>RM3.00 flat</span></div>
+      <div class="fee-ref-row"><span>Clearing Fee</span><span>0.03% (max RM1,000)</span></div>
+      <div class="fee-ref-row"><span>Stamp Duty</span><span>RM1 per RM1,000</span></div>
+      <div class="fee-ref-row"><span>SST</span><span>8% of (Comm+Platform+Clearing)</span></div>
+    </div>
+    <div class="fee-ref" id="fee-ref-us" style="display:none">
+      <div class="fee-ref-title">Moomoo US Fee Schedule</div>
+      <div class="fee-ref-row"><span>Commission</span><span>0.03% per order</span></div>
+      <div class="fee-ref-row"><span>Platform Fee</span><span>USD 0.99 flat</span></div>
+      <div class="fee-ref-row"><span>Settlement Fee</span><span>USD 0.003/share (max 1%)</span></div>
+      <div class="fee-ref-row"><span>SEC Fee (sell)</span><span>0.0000206 × amount</span></div>
+      <div class="fee-ref-row"><span>TAF (sell)</span><span>USD 0.000195/share (max $9.79)</span></div>
+      <div class="fee-ref-row"><span>Stamp Duty</span><span>RM1 per RM1,000</span></div>
+      <div class="fee-ref-row"><span>CAT Fee</span><span>USD 0.0000003/share</span></div>
+    </div>
   </div>
 
+  <!-- RESULTS -->
   <div class="results" id="results">
 
-    <!-- Cash warning if triggered -->
     <div id="cash-warn-box" class="cash-warn" style="display:none">
-      ⚠️ <strong>Cash Limited.</strong> Your 2% risk rule allows more shares, but your available cash can't afford them. Shares have been reduced to what you can actually afford. Consider topping up your account to maximise position sizing.
+      ⚠️ <strong>Cash Limited.</strong> Your 2% risk rule allows more shares, but your available cash cannot afford them. Shares reduced to what you can actually buy. Consider topping up your account.
     </div>
 
+    <!-- Position Sizing -->
     <div class="card">
       <div class="card-title">Position Sizing</div>
+      <div class="result-row"><span class="result-label">Net Assets</span><span class="result-val" id="r-net">—</span></div>
+      <div class="result-row"><span class="result-label">Available Cash</span><span class="result-val" id="r-cash">—</span></div>
+      <div class="result-row"><span class="result-label">Max Risk (<span id="rr-pct-label">2</span>% rule)</span><span class="result-val gold" id="r-maxrisk">—</span></div>
+      <div class="result-row"><span class="result-label">Est. Fee Buffer</span><span class="result-val" id="r-feebuf">—</span></div>
+      <div class="result-row"><span class="result-label">Adjusted Risk</span><span class="result-val blue" id="r-adjrisk">—</span></div>
+      <div class="result-row"><span class="result-label">Risk Per Share</span><span class="result-val" id="r-risksh">—</span></div>
+      <div class="result-row"><span class="result-label">By Risk Rule</span><span class="result-val" id="r-sh-risk">—</span></div>
+      <div class="result-row"><span class="result-label">By Cash Limit</span><span class="result-val" id="r-sh-cash">—</span></div>
       <div class="result-row">
-        <span class="result-label">Net Assets</span>
-        <span class="result-val" id="r-netassets">—</span>
+        <span class="result-label">✅ Shares to Buy <span class="limit-badge" id="limit-badge">—</span></span>
+        <span class="result-val gold" id="r-sh-final">—</span>
       </div>
-      <div class="result-row">
-        <span class="result-label">Available Cash</span>
-        <span class="result-val" id="r-cash">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Max Risk (2% rule)</span>
-        <span class="result-val gold" id="r-maxrisk">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Fee Buffer</span>
-        <span class="result-val" id="r-feebuffer">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Adjusted Risk</span>
-        <span class="result-val blue" id="r-adjrisk">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Risk Per Share</span>
-        <span class="result-val" id="r-riskshare">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Max Shares (risk rule)</span>
-        <span class="result-val" id="r-shares-risk">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Max Shares (cash limit)</span>
-        <span class="result-val" id="r-shares-cash">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">
-          ✅ Shares to Buy
-          <span class="limit-badge" id="limit-badge">—</span>
-        </span>
-        <span class="result-val gold" id="r-shares-final">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Capital Required</span>
-        <span class="result-val" id="r-capital">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Cash Remaining After Trade</span>
-        <span class="result-val green" id="r-cashremain">—</span>
-      </div>
+      <div class="result-row"><span class="result-label">Capital Required</span><span class="result-val" id="r-capital">—</span></div>
+      <div class="result-row"><span class="result-label">Cash Remaining</span><span class="result-val green" id="r-cashrem">—</span></div>
     </div>
 
+    <!-- P&L -->
     <div class="card">
       <div class="card-title">Profit / Loss Projection</div>
 
       <div class="big-metrics">
         <div class="big-metric win">
-          <div class="big-metric-label">If TP Hit 🎯</div>
+          <div class="big-metric-label">TP Hit 🎯</div>
           <div class="big-metric-val" id="r-netwin">—</div>
           <div class="big-metric-sub" id="r-winpct">—</div>
         </div>
         <div class="big-metric loss">
-          <div class="big-metric-label">If SL Hit ⛔</div>
+          <div class="big-metric-label">SL Hit ⛔</div>
           <div class="big-metric-val" id="r-netloss">—</div>
           <div class="big-metric-sub" id="r-losspct">—</div>
         </div>
@@ -276,26 +282,18 @@
         <div class="rr-bar-track"><div class="rr-bar-fill" id="rr-bar"></div></div>
       </div>
 
-      <div class="result-row"><span class="result-label">Entry Price</span><span class="result-val" id="r-entry">—</span></div>
+      <div class="result-row"><span class="result-label">Entry</span><span class="result-val" id="r-entry">—</span></div>
       <div class="result-row"><span class="result-label">Stop Loss</span><span class="result-val red" id="r-sl">—</span></div>
       <div class="result-row"><span class="result-label">Take Profit</span><span class="result-val green" id="r-tp">—</span></div>
-      <div class="result-row"><span class="result-label">Gross Profit (win)</span><span class="result-val green" id="r-grosswin">—</span></div>
-      <div class="result-row"><span class="result-label">Gross Loss (SL hit)</span><span class="result-val red" id="r-grossloss">—</span></div>
-      <div class="result-row"><span class="result-label">Total Fees (win)</span><span class="result-val" id="r-totalfees">—</span></div>
-      <div class="result-row"><span class="result-label">Total Fees (loss)</span><span class="result-val" id="r-totalfeesloss">—</span></div>
+      <div class="result-row"><span class="result-label">Gross Profit</span><span class="result-val green" id="r-gwin">—</span></div>
+      <div class="result-row"><span class="result-label">Gross Loss</span><span class="result-val red" id="r-gloss">—</span></div>
+      <div class="result-row"><span class="result-label">Fees (win scenario)</span><span class="result-val orange" id="r-fwin">—</span></div>
+      <div class="result-row"><span class="result-label">Fees (loss scenario)</span><span class="result-val orange" id="r-floss">—</span></div>
+      <div class="result-row"><span class="result-label">Net Profit (after fees)</span><span class="result-val green" id="r-nwin">—</span></div>
+      <div class="result-row"><span class="result-label">Net Loss (after fees)</span><span class="result-val red" id="r-nloss">—</span></div>
 
-      <button class="fee-toggle" onclick="toggleFees()">▸ Show fee breakdown</button>
-      <div class="fee-breakdown" id="fee-breakdown">
-        <div class="fee-line"><span>Brokerage buy (0.08%)</span><span id="f-brok-buy">—</span></div>
-        <div class="fee-line"><span>Stamp Duty buy (0.15%)</span><span id="f-stamp-buy">—</span></div>
-        <div class="fee-line"><span>Clearing buy (0.03%)</span><span id="f-clear-buy">—</span></div>
-        <div class="sep"></div>
-        <div class="fee-line"><span>Brokerage sell (0.08%)</span><span id="f-brok-sell">—</span></div>
-        <div class="fee-line"><span>Stamp Duty sell (0.15%)</span><span id="f-stamp-sell">—</span></div>
-        <div class="fee-line"><span>Clearing sell (0.03%)</span><span id="f-clear-sell">—</span></div>
-        <div class="sep"></div>
-        <div class="fee-line" style="color:var(--gold)"><span><b>Total (win scenario)</b></span><span id="f-total">—</span></div>
-      </div>
+      <button class="fee-toggle" onclick="toggleFees()">▸ Show full fee breakdown</button>
+      <div class="fee-breakdown" id="fee-breakdown"></div>
 
       <div id="alert-box" class="alert-box ok" style="display:none"></div>
       <button class="reset-btn" onclick="resetCalc()">↺ Reset Calculator</button>
@@ -314,40 +312,83 @@
     ['pfx-net','pfx-cash','pfx-entry','pfx-sl','pfx-tp'].forEach(id => {
       document.getElementById(id).textContent = sym;
     });
+    document.getElementById('fee-ref-bursa').style.display = m === 'bursa' ? 'block' : 'none';
+    document.getElementById('fee-ref-us').style.display    = m === 'us'    ? 'block' : 'none';
+    document.getElementById('shares-hint-group').style.display = 'none';
   }
 
-  function fmt(n) {
-    const sym = market === 'bursa' ? 'RM ' : 'USD ';
-    return sym + parseFloat(Math.abs(n)).toFixed(2);
-  }
-
-  function bursaFees(capital) {
-    const brok  = capital * 0.0008;
-    const stamp = Math.min(capital * 0.0015, 200);
-    const clear = Math.min(capital * 0.0003, 1000);
-    return { brok, stamp, clear, total: brok + stamp + clear };
-  }
-
+  function sym() { return market === 'bursa' ? 'RM ' : 'USD '; }
+  function fmt(n) { return sym() + parseFloat(Math.abs(n)).toFixed(2); }
   function set(id, val) { document.getElementById(id).textContent = val; }
+
+  // ── BURSA FEES ─────────────────────────────────────────────
+  // Commission: 0.03%
+  // Platform:   RM3.00 flat per order
+  // Clearing:   0.03% (max RM1,000)
+  // Stamp Duty: RM1 per RM1,000, rounded UP (fractional part counts)
+  // SST:        8% of (Commission + Platform + Clearing)
+  function bursaFees(capital) {
+    const comm     = capital * 0.0003;
+    const platform = 3.00;
+    const clearing = Math.min(capital * 0.0003, 1000);
+    const stamp    = Math.ceil(capital / 1000) * 1.00; // RM1 per RM1k, rounded up
+    const sst      = (comm + platform + clearing) * 0.08;
+    const total    = comm + platform + clearing + stamp + sst;
+    return { comm, platform, clearing, stamp, sst, total };
+  }
+
+  // ── US FEES ────────────────────────────────────────────────
+  // Commission:   0.03% of transaction
+  // Platform:     USD 0.99 flat per order
+  // Settlement:   USD 0.003/share (max 1% of trade amount) — both buy & sell
+  // SEC Fee:      0.0000206 × trade amount (sells only)
+  // TAF:          USD 0.000195/share, min $0.01, max $9.79 (sells only)
+  // Stamp Duty:   RM1 per RM1,000 of transaction (converted)
+  // CAT Fee:      USD 0.0000003/share (both sides)
+  // Note: USD/MYR approx 4.7 for stamp duty conversion
+  const USDMYR = 4.70;
+
+  function usFeesBuy(capital, shares) {
+    const comm      = capital * 0.0003;
+    const platform  = 0.99;
+    const settle    = Math.min(shares * 0.003, capital * 0.01);
+    const stampRM   = Math.ceil((capital * USDMYR) / 1000) * 1.00;
+    const stampUSD  = stampRM / USDMYR;
+    const cat       = shares * 0.0000003;
+    const total     = comm + platform + settle + stampUSD + cat;
+    return { comm, platform, settle, stampUSD, cat, sec:0, taf:0, total };
+  }
+
+  function usFeeSell(capital, shares) {
+    const comm      = capital * 0.0003;
+    const platform  = 0.99;
+    const settle    = Math.min(shares * 0.003, capital * 0.01);
+    const sec       = Math.max(capital * 0.0000206, 0.01);
+    const taf       = Math.min(Math.max(shares * 0.000195, 0.01), 9.79);
+    const stampRM   = Math.ceil((capital * USDMYR) / 1000) * 1.00;
+    const stampUSD  = stampRM / USDMYR;
+    const cat       = shares * 0.0000003;
+    const total     = comm + platform + settle + sec + taf + stampUSD + cat;
+    return { comm, platform, settle, sec, taf, stampUSD, cat, total };
+  }
 
   function calculate() {
     const netAssets = parseFloat(document.getElementById('net-assets').value);
-    const cash      = parseFloat(document.getElementById('cash').value);
+    const cash      = parseFloat(document.getElementById('avail-cash').value);
     const entry     = parseFloat(document.getElementById('entry').value);
     const sl        = parseFloat(document.getElementById('stoploss').value);
     const tpIn      = parseFloat(document.getElementById('target').value);
     const riskPct   = parseFloat(document.getElementById('riskpct').value) / 100;
     const errEl     = document.getElementById('error-msg');
 
-    // Validation
     if (!netAssets || !cash || !entry || !sl) {
       errEl.classList.add('show');
-      errEl.textContent = '⚠ Please fill in all fields including Net Assets and Cash.';
+      errEl.textContent = '⚠ Fill in all fields: Net Assets, Cash, Entry and Stop Loss.';
       return;
     }
     if (sl >= entry) {
       errEl.classList.add('show');
-      errEl.textContent = '⚠ Stop loss must be below entry price.';
+      errEl.textContent = '⚠ Stop loss must be BELOW entry price.';
       return;
     }
     if (cash > netAssets) {
@@ -356,109 +397,174 @@
       return;
     }
     errEl.classList.remove('show');
+    document.getElementById('rr-pct-label').textContent = parseFloat(document.getElementById('riskpct').value).toFixed(1);
 
     const isBursa   = market === 'bursa';
     const lotSize   = isBursa ? 100 : 1;
     const riskShare = entry - sl;
     const maxRisk   = netAssets * riskPct;
 
-    // Fee buffer estimate
+    // ── Step 1: estimate fee buffer using rough share count ──
     const roughShares  = Math.max(Math.floor(maxRisk / riskShare / lotSize) * lotSize, lotSize);
-    const roughCapital = roughShares * entry;
-    const roughBuyFee  = isBursa ? bursaFees(roughCapital).total : 0;
-    const roughSellFee = isBursa ? bursaFees(roughShares * sl).total : 0;
-    const feeBuffer    = roughBuyFee + roughSellFee;
-    const adjRisk      = Math.max(maxRisk - feeBuffer, 0);
+    const roughCapBuy  = roughShares * entry;
+    const roughCapSL   = roughShares * sl;
+    let feeBuffer = 0;
+    if (isBursa) {
+      feeBuffer = bursaFees(roughCapBuy).total + bursaFees(roughCapSL).total;
+    } else {
+      feeBuffer = usFeesBuy(roughCapBuy, roughShares).total + usFeeSell(roughCapSL, roughShares).total;
+    }
+    const adjRisk = Math.max(maxRisk - feeBuffer, 0);
 
-    // Shares by RISK rule
+    // ── Step 2: shares by risk rule ──
     let sharesByRisk = isBursa
       ? Math.floor(adjRisk / riskShare / lotSize) * lotSize
       : Math.floor(adjRisk / riskShare);
     if (sharesByRisk < lotSize) sharesByRisk = lotSize;
 
-    // Shares by CASH limit (can't spend more than available cash)
-    // Also account for buy fees
-    // cash >= shares * entry + buyFees
-    // Approximate: cash / (entry * 1.0026) then floor to lot
-    const cashAfterFeeMultiplier = isBursa ? 1.0026 : 1.0;
-    let sharesByCash = isBursa
-      ? Math.floor((cash / (entry * cashAfterFeeMultiplier)) / lotSize) * lotSize
+    // ── Step 3: shares by cash limit ──
+    // Binary search: find max shares where capital + buy fees <= cash
+    let sharesByCash = 0;
+    let testShares = isBursa
+      ? Math.floor(cash / entry / lotSize) * lotSize
       : Math.floor(cash / entry);
-    if (sharesByCash < 0) sharesByCash = 0;
 
-    // FINAL shares = minimum of both limits
-    let finalShares = Math.min(sharesByRisk, sharesByCash);
-    if (finalShares < lotSize) finalShares = lotSize;
-    // Final check: make sure capital doesn't exceed cash
-    while (finalShares * entry > cash && finalShares >= lotSize) {
-      finalShares -= lotSize;
+    while (testShares >= lotSize) {
+      const testCapital  = testShares * entry;
+      const testBuyFees  = isBursa
+        ? bursaFees(testCapital).total
+        : usFeesBuy(testCapital, testShares).total;
+      if (testCapital + testBuyFees <= cash) {
+        sharesByCash = testShares;
+        break;
+      }
+      testShares -= lotSize;
     }
-    if (finalShares < lotSize) finalShares = 0;
+
+    // ── Step 4: final shares = min of both ──
+    let finalShares = Math.min(sharesByRisk, sharesByCash);
+    if (finalShares < lotSize) finalShares = isBursa ? 0 : 0;
 
     const cashLimited = sharesByCash < sharesByRisk;
     const capital     = finalShares * entry;
-    const cashRemain  = cash - capital;
 
-    // Target
+    // ── Actual fees ──
     const tp = (!isNaN(tpIn) && tpIn > entry) ? tpIn : entry + riskShare * 2;
+    const capTP = finalShares * tp;
+    const capSL = finalShares * sl;
 
-    // Actual fees
-    const buyF     = isBursa ? bursaFees(capital)           : { brok:0, stamp:0, clear:0, total:0 };
-    const sellWinF = isBursa ? bursaFees(finalShares * tp)  : { brok:0, stamp:0, clear:0, total:0 };
-    const sellSlF  = isBursa ? bursaFees(finalShares * sl)  : { brok:0, stamp:0, clear:0, total:0 };
-    const totalFeesWin  = buyF.total + sellWinF.total;
-    const totalFeesLoss = buyF.total + sellSlF.total;
+    let buyFees, sellWinFees, sellLossFees;
+    let feeBreakdownHTML = '';
 
-    const grossWin  = finalShares * (tp - entry);
-    const grossLoss = finalShares * riskShare;
-    const netWin    = grossWin  - totalFeesWin;
-    const netLoss   = grossLoss + totalFeesLoss;
-    const rr        = netLoss > 0 ? netWin / netLoss : 0;
+    if (isBursa) {
+      buyFees      = bursaFees(capital);
+      sellWinFees  = bursaFees(capTP);
+      sellLossFees = bursaFees(capSL);
 
-    // Cash warning
-    const warnBox = document.getElementById('cash-warn-box');
-    warnBox.style.display = cashLimited ? 'block' : 'none';
+      feeBreakdownHTML = `
+        <div class="fee-section-title">BUY Fees (Entry @ ${fmt(entry)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(buyFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(buyFees.platform)}</span></div>
+        <div class="fee-line"><span>Clearing Fee (0.03%)</span><span>${fmt(buyFees.clearing)}</span></div>
+        <div class="fee-line"><span>Stamp Duty (RM1/RM1k)</span><span>${fmt(buyFees.stamp)}</span></div>
+        <div class="fee-line"><span>SST (8%)</span><span>${fmt(buyFees.sst)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Buy Fees</b></span><span>${fmt(buyFees.total)}</span></div>
+        <div class="fee-section-title" style="margin-top:10px">SELL Fees — Win (@ ${fmt(tp)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(sellWinFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(sellWinFees.platform)}</span></div>
+        <div class="fee-line"><span>Clearing Fee (0.03%)</span><span>${fmt(sellWinFees.clearing)}</span></div>
+        <div class="fee-line"><span>Stamp Duty (RM1/RM1k)</span><span>${fmt(sellWinFees.stamp)}</span></div>
+        <div class="fee-line"><span>SST (8%)</span><span>${fmt(sellWinFees.sst)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Sell Fees (win)</b></span><span>${fmt(sellWinFees.total)}</span></div>
+        <div class="fee-section-title" style="margin-top:10px">SELL Fees — Loss (@ ${fmt(sl)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(sellLossFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(sellLossFees.platform)}</span></div>
+        <div class="fee-line"><span>Clearing Fee (0.03%)</span><span>${fmt(sellLossFees.clearing)}</span></div>
+        <div class="fee-line"><span>Stamp Duty (RM1/RM1k)</span><span>${fmt(sellLossFees.stamp)}</span></div>
+        <div class="fee-line"><span>SST (8%)</span><span>${fmt(sellLossFees.sst)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Sell Fees (loss)</b></span><span>${fmt(sellLossFees.total)}</span></div>
+      `;
+    } else {
+      buyFees      = usFeesBuy(capital, finalShares);
+      sellWinFees  = usFeeSell(capTP, finalShares);
+      sellLossFees = usFeeSell(capSL, finalShares);
 
-    // Limit badge
+      feeBreakdownHTML = `
+        <div class="fee-section-title">BUY Fees (Entry @ ${fmt(entry)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(buyFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(buyFees.platform)}</span></div>
+        <div class="fee-line"><span>Settlement (0.003/sh)</span><span>${fmt(buyFees.settle)}</span></div>
+        <div class="fee-line"><span>Stamp Duty</span><span>${fmt(buyFees.stampUSD)}</span></div>
+        <div class="fee-line"><span>CAT Fee</span><span>${fmt(buyFees.cat)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Buy Fees</b></span><span>${fmt(buyFees.total)}</span></div>
+        <div class="fee-section-title" style="margin-top:10px">SELL Fees — Win (@ ${fmt(tp)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(sellWinFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(sellWinFees.platform)}</span></div>
+        <div class="fee-line"><span>Settlement (0.003/sh)</span><span>${fmt(sellWinFees.settle)}</span></div>
+        <div class="fee-line"><span>SEC Fee (sell only)</span><span>${fmt(sellWinFees.sec)}</span></div>
+        <div class="fee-line"><span>TAF (sell only)</span><span>${fmt(sellWinFees.taf)}</span></div>
+        <div class="fee-line"><span>Stamp Duty</span><span>${fmt(sellWinFees.stampUSD)}</span></div>
+        <div class="fee-line"><span>CAT Fee</span><span>${fmt(sellWinFees.cat)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Sell Fees (win)</b></span><span>${fmt(sellWinFees.total)}</span></div>
+        <div class="fee-section-title" style="margin-top:10px">SELL Fees — Loss (@ ${fmt(sl)})</div>
+        <div class="fee-line"><span>Commission (0.03%)</span><span>${fmt(sellLossFees.comm)}</span></div>
+        <div class="fee-line"><span>Platform Fee (flat)</span><span>${fmt(sellLossFees.platform)}</span></div>
+        <div class="fee-line"><span>Settlement (0.003/sh)</span><span>${fmt(sellLossFees.settle)}</span></div>
+        <div class="fee-line"><span>SEC Fee (sell only)</span><span>${fmt(sellLossFees.sec)}</span></div>
+        <div class="fee-line"><span>TAF (sell only)</span><span>${fmt(sellLossFees.taf)}</span></div>
+        <div class="fee-line"><span>Stamp Duty</span><span>${fmt(sellLossFees.stampUSD)}</span></div>
+        <div class="fee-line"><span>CAT Fee</span><span>${fmt(sellLossFees.cat)}</span></div>
+        <div class="sep"></div>
+        <div class="fee-line total-line"><span><b>Total Sell Fees (loss)</b></span><span>${fmt(sellLossFees.total)}</span></div>
+      `;
+    }
+
+    const totalFeesWin  = buyFees.total + sellWinFees.total;
+    const totalFeesLoss = buyFees.total + sellLossFees.total;
+    const cashAfterBuy  = cash - capital - buyFees.total;
+    const grossWin      = finalShares * (tp - entry);
+    const grossLoss     = finalShares * riskShare;
+    const netWin        = grossWin  - totalFeesWin;
+    const netLoss       = grossLoss + totalFeesLoss;
+    const rr            = netLoss > 0 ? netWin / netLoss : 0;
+
+    // ── Fill UI ──
+    document.getElementById('cash-warn-box').style.display = cashLimited ? 'block' : 'none';
     const badge = document.getElementById('limit-badge');
-    badge.textContent   = cashLimited ? 'CASH LIMITED' : 'RISK LIMITED';
-    badge.className     = 'limit-badge ' + (cashLimited ? 'cash' : 'risk');
+    badge.textContent = cashLimited ? 'CASH LIMITED' : 'RISK LIMITED';
+    badge.className   = 'limit-badge ' + (cashLimited ? 'cash' : 'risk');
 
-    // Fill results
-    set('r-netassets',   fmt(netAssets));
-    set('r-cash',        fmt(cash));
-    set('r-maxrisk',     fmt(maxRisk));
-    set('r-feebuffer',   '−' + fmt(feeBuffer));
-    set('r-adjrisk',     fmt(adjRisk));
-    set('r-riskshare',   fmt(riskShare) + ' / share');
-    set('r-shares-risk', sharesByRisk.toLocaleString() + ' shares');
-    set('r-shares-cash', sharesByCash.toLocaleString() + ' shares');
-    set('r-shares-final',finalShares.toLocaleString() + ' shares');
-    set('r-capital',     fmt(capital));
-    set('r-cashremain',  fmt(cashRemain));
-    set('r-entry',       fmt(entry));
-    set('r-sl',          fmt(sl));
-    set('r-tp',          fmt(tp));
-    set('r-grosswin',    '+' + fmt(grossWin));
-    set('r-grossloss',   '−' + fmt(grossLoss));
-    set('r-totalfees',   '−' + fmt(totalFeesWin));
-    set('r-totalfeesloss','−' + fmt(totalFeesLoss));
-    set('r-netwin',      '+' + fmt(netWin));
-    set('r-winpct',      '+' + (netWin/netAssets*100).toFixed(2) + '% acct');
-    set('r-netloss',     '−' + fmt(netLoss));
-    set('r-losspct',     '−' + (netLoss/netAssets*100).toFixed(2) + '% acct');
-    set('r-rr',          '1 : ' + rr.toFixed(2));
+    set('r-net',      fmt(netAssets));
+    set('r-cash',     fmt(cash));
+    set('r-maxrisk',  fmt(maxRisk));
+    set('r-feebuf',   '−' + fmt(feeBuffer));
+    set('r-adjrisk',  fmt(adjRisk));
+    set('r-risksh',   fmt(riskShare) + ' / share');
+    set('r-sh-risk',  sharesByRisk.toLocaleString() + ' shares');
+    set('r-sh-cash',  sharesByCash.toLocaleString() + ' shares');
+    set('r-sh-final', finalShares.toLocaleString() + ' shares');
+    set('r-capital',  fmt(capital));
+    set('r-cashrem',  fmt(cashAfterBuy));
+    set('r-entry',    fmt(entry));
+    set('r-sl',       fmt(sl));
+    set('r-tp',       fmt(tp));
+    set('r-gwin',    '+' + fmt(grossWin));
+    set('r-gloss',   '−' + fmt(grossLoss));
+    set('r-fwin',    '−' + fmt(totalFeesWin));
+    set('r-floss',   '−' + fmt(totalFeesLoss));
+    set('r-nwin',    '+' + fmt(netWin));
+    set('r-nloss',   '−' + fmt(netLoss));
+    set('r-winpct',  '+' + (netWin/netAssets*100).toFixed(2) + '% of account');
+    set('r-losspct', '−' + (netLoss/netAssets*100).toFixed(2) + '% of account');
+    set('r-rr',      '1 : ' + rr.toFixed(2));
 
-    // Fee breakdown
-    set('f-brok-buy',   fmt(buyF.brok));
-    set('f-stamp-buy',  fmt(buyF.stamp));
-    set('f-clear-buy',  fmt(buyF.clear));
-    set('f-brok-sell',  fmt(sellWinF.brok));
-    set('f-stamp-sell', fmt(sellWinF.stamp));
-    set('f-clear-sell', fmt(sellWinF.clear));
-    set('f-total',      fmt(totalFeesWin));
+    document.getElementById('fee-breakdown').innerHTML = feeBreakdownHTML;
 
-    // RR bar
     setTimeout(() => {
       document.getElementById('rr-bar').style.width = Math.min((rr/3)*100, 100) + '%';
     }, 100);
@@ -466,19 +572,18 @@
     // Alert
     const alertEl = document.getElementById('alert-box');
     alertEl.style.display = 'block';
-
     if (finalShares === 0) {
       alertEl.className = 'alert-box danger';
-      alertEl.textContent = '❌ Not enough cash to buy even 1 lot (100 shares). Top up your account or find a cheaper stock.';
+      alertEl.textContent = '❌ Not enough cash to buy even 1 lot. Top up account or find a cheaper/lower entry stock.';
     } else if (rr >= 2) {
       alertEl.className = 'alert-box ok';
-      alertEl.textContent = '✅ Good setup. R/R meets minimum 1:2 after fees. Proceed if chart confirms entry.';
+      alertEl.textContent = '✅ Good setup. R/R ≥ 1:2 after all fees. Proceed if chart confirms entry signal.';
     } else if (rr >= 1.5) {
       alertEl.className = 'alert-box warn';
-      alertEl.textContent = '⚠️ R/R below 1:2 after fees. Consider adjusting your target price upward or waiting for a better entry closer to support.';
+      alertEl.textContent = '⚠️ R/R below 1:2 after fees. Adjust target price upward or wait for entry closer to support.';
     } else {
       alertEl.className = 'alert-box danger';
-      alertEl.textContent = '❌ Poor R/R ratio. Do NOT take this trade. Risk outweighs reward after fees.';
+      alertEl.textContent = '❌ Poor R/R after fees. Skip this trade. Look for a setup with wider room to target.';
     }
 
     document.getElementById('results').classList.add('show');
@@ -489,11 +594,11 @@
     const el  = document.getElementById('fee-breakdown');
     const btn = document.querySelector('.fee-toggle');
     el.classList.toggle('show');
-    btn.textContent = el.classList.contains('show') ? '▾ Hide fee breakdown' : '▸ Show fee breakdown';
+    btn.textContent = el.classList.contains('show') ? '▾ Hide fee breakdown' : '▸ Show full fee breakdown';
   }
 
   function resetCalc() {
-    ['net-assets','cash','entry','stoploss','target'].forEach(id => {
+    ['net-assets','avail-cash','entry','stoploss','target'].forEach(id => {
       document.getElementById(id).value = '';
     });
     document.getElementById('riskpct').value = 2;
